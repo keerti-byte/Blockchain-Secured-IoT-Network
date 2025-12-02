@@ -1,0 +1,119 @@
+# Prometheus Alerting Rules for Blockchain-Secured IoT Network
+# Purpose: Detect anomalies, policy violations, and system health issues
+
+groups:
+  - name: blockchain_registry
+    rules:
+      - alert: HighDeviceRevocationRate
+        expr: rate(device_registry_revocations_total[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High rate of device revocations"
+          description: "More than 0.1 revocations per second over the last 5 minutes."
+
+      - alert: DeviceRegistryTxFailures
+        expr: rate(device_registry_tx_failed_total[5m]) > 0.05
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Registry transaction failures elevated"
+          description: "Registry transaction failure rate > 5% over 5 minutes."
+
+      - alert: StaleRegistryEvents
+        expr: time() - device_registry_last_event_timestamp > 600
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No registry events received recently"
+          description: "Last registry event was >10 minutes ago."
+
+  - name: gateway_security
+    rules:
+      - alert: GatewayTLSHandshakeFailures
+        expr: rate(gateway_tls_handshake_failures_total[5m]) > 0.02
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Elevated TLS handshake failures at gateway"
+          description: "Gateway TLS handshake failure rate > 2% over 5 minutes."
+
+      - alert: GatewayAttestationFailures
+        expr: rate(gateway_attestation_failures_total[5m]) > 0.01
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Device attestation failures spike"
+          description: "Gateway attestation failure rate > 1% over 5 minutes."
+
+      - alert: GatewayPolicyViolations
+        expr: rate(gateway_policy_violations_total[5m]) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Gateway policy violations increasing"
+          description: "Policy violation rate > 5% over 5 minutes."
+
+  - name: telemetry_integrity
+    rules:
+      - alert: TelemetryBatchDelay
+        expr: time() - telemetry_batch_last_timestamp > 900
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Telemetry batch anchoring delayed"
+          description: "Latest telemetry batch anchored >15 minutes ago."
+
+      - alert: MerkleRootMismatch
+        expr: telemetry_merkle_root_mismatch_total > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Merkle root mismatch detected"
+          description: "Telemetry Merkle root verification failed."
+
+  - name: system_health
+    rules:
+      - alert: RegistrationServiceDown
+        expr: up{job="registration-service"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Registration service is down"
+          description: "The registration service instance is unreachable."
+
+      - alert: HighRegistrationLatency
+        expr: histogram_quantile(0.95, rate(registration_request_duration_seconds_bucket[5m])) > 5
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "95th percentile registration latency >5s"
+          description: "Registration API latency is elevated."
+
+      - alert: DatabaseConnectionPoolExhausted
+        expr: db_connections_active / db_connections_max > 0.9
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Database connection pool nearly exhausted"
+          description: "Active DB connections >90% of max pool size."
+
+      - alert: BlockchainNodeSyncStalled
+        expr: blockchain_node_sync_lag_seconds > 300
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Blockchain node sync lag >5 minutes"
+          description: "Node is behind the latest block by >5 minutes."

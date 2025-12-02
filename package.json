@@ -1,0 +1,28 @@
+{
+  "name": "blockchain-secured-iot-network",
+  "version": "1.0.0",
+  "description": "Hardhat workspace for DeviceRegistry smart contract",
+  "license": "MIT",
+  "scripts": {
+    "lint": "prettier --check 'contracts/**/*.sol' 'test/**/*.ts'",
+    "format": "prettier --write 'contracts/**/*.sol' 'test/**/*.ts'",
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy": "hardhat run scripts/deploy.ts --network localhost"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-chai-matchers": "^2.0.2",
+    "@nomicfoundation/hardhat-ethers": "^3.0.5",
+    "@nomicfoundation/hardhat-network-helpers": "^1.0.9",
+    "@types/chai": "^4.3.11",
+    "@types/mocha": "^10.0.6",
+    "@types/node": "^20.11.30",
+    "chai": "^4.3.10",
+    "dotenv": "^16.4.5",
+    "ethers": "^6.12.0",
+    "hardhat": "^2.22.5",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5",
+    "prettier": "^3.3.3"
+  }
+}
